@@ -1,23 +1,61 @@
-import logo from './logo.svg';
+import React, { useEffect, useState } from 'react';
 import './App.css';
+import CountryModal from './CountryModal';
 
 function App() {
+  const [countries, setCountries] = useState([]);
+  const [search, setSearch] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState(null);
+
+  useEffect(() => {
+    fetch('http://localhost:8080/countries')
+      .then(res => res.json())
+      .then(data => setCountries(data))
+      .catch(err => console.error(err));
+  }, []);
+
+  const filtered = countries.filter(c =>
+    c.name.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Countries</h1>
+      <input
+        type="text"
+        placeholder="Search by name"
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+      />
+      <table>
+        <thead>
+          <tr>
+            <th>Flag</th>
+            <th>Name</th>
+            <th>Capital</th>
+            <th>Region</th>
+            <th>Population</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filtered.map(c => (
+            <tr key={c.name} onClick={() => setSelectedCountry(c)}>
+              <td><img src={c.flag} alt="flag" width="50"/></td>
+              <td>{c.name}</td>
+              <td>{c.capital}</td>
+              <td>{c.region}</td>
+              <td>{c.population.toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {selectedCountry && (
+        <CountryModal
+          country={selectedCountry}
+          onClose={() => setSelectedCountry(null)}
+        />
+      )}
     </div>
   );
 }
